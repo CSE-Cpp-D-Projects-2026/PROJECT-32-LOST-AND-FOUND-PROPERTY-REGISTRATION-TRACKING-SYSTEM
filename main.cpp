@@ -237,6 +237,79 @@ void updStat() {
     }
     cout << "Status updated.\n";
 }
+void srchItm() {
+    int op, lid, f = 0;
+    string k, d1, d2;
+    cout << "Search by: 1.Category 2.LocationID 3.Keyword 4.DateRange\nChoice: ";
+    cin >> op;
+    cin.ignore();
+    switch (op) {
+        case 1:
+            cout << "Category: ";
+            getline(cin, k);
+            for (int i = 0; i < ic; i++) {
+                if (string(itms[i].cat) == k) {
+                    itms[i].show();
+                    f = 1;
+                }
+            }
+            break;
+        case 2:
+            cout << "Location ID: ";
+            cin >> lid;
+            for (int i = 0; i < ic; i++) {
+                if (itms[i].lid == lid) {
+                    itms[i].show();
+                    f = 1;
+                }
+            }
+            break;
+        case 3:
+            cout << "Keyword: ";
+            getline(cin, k);
+            for (int i = 0; i < ic; i++) {
+                if (string(itms[i].dsc).find(k) != string::npos || string(itms[i].ft).find(k) != string::npos) {
+                    itms[i].show();
+                    f = 1;
+                }
+            }
+            break;
+        case 4:
+            cout << "From (YYYY-MM-DD): ";
+            getline(cin, d1);
+            cout << "To (YYYY-MM-DD): ";
+            getline(cin, d2);
+            for (int i = 0; i < ic; i++) {
+                if (string(itms[i].dt) >= d1 && string(itms[i].dt) <= d2) {
+                    itms[i].show();
+                    f = 1;
+                }
+            }
+            break;
+        default:
+            cout << "Invalid search option.\n";
+            return;
+    }
+    if (f == 0) cout << "No matching records.\n";
+}
+
+void findMatch() {
+    int f = 0;
+    for (int i = 0; i < ic; i++) {
+        if (strcmp(itms[i].tp, "Lost") != 0 || strcmp(itms[i].st, "Returned") == 0) continue;
+        for (int j = 0; j < ic; j++) {
+            if (strcmp(itms[j].tp, "Found") != 0 || strcmp(itms[j].st, "Returned") == 0) continue;
+            if (strcmp(itms[i].cat, itms[j].cat) == 0) {
+                cout << "Match -> Lost #" << itms[i].id << " (" << itms[i].dsc << ") <-> Found #"
+                     << itms[j].id << " (" << itms[j].dsc << ")\n";
+                if (strcmp(itms[i].st, "Open") == 0) strcpy(itms[i].st, "Potential Match");
+                if (strcmp(itms[j].st, "Open") == 0) strcpy(itms[j].st, "Potential Match");
+                f = 1;
+            }
+        }
+    }
+    if (f == 0) cout << "No potential matches found.\n";
+}
 int main() {
     int ch;
     do {
@@ -244,6 +317,7 @@ int main() {
         cout << "1. Add Location\n2. View Locations\n";
         cout<<"3. Add User\n4. View Users\n"
         cout << "5. Register Item\n6. View Items\n7. Update Item Status\n";
+        cout << "8. Search Items\n9. Find Potential Matches\n";
         cout << "0. Exit\n";
         cout << "Choice: ";
         cin >> ch;
@@ -269,6 +343,12 @@ int main() {
                 break;
             case 7: 
                 updStat(); 
+                break;    
+            case 8: 
+                srchItm(); 
+                break;    
+            case 9: 
+                findMatch(); 
                 break;    
             case 0:
                 cout << "Exiting...\n";
