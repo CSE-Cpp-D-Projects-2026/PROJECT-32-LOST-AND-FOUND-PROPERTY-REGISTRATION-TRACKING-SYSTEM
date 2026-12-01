@@ -310,6 +310,94 @@ void findMatch() {
     }
     if (f == 0) cout << "No potential matches found.\n";
 }
+class Clm {
+public:
+    int id, iid, uid;
+    string chk, dec, hd, rem;
+
+    void get() {
+        cout << "Claim ID: ";
+        cin >> id;
+        cout << "Found Item ID: ";
+        cin >> iid;
+        cout << "Claimant User ID: ";
+        cin >> uid;
+        cin.ignore();
+        cout << "Checklist (ID/Proof Checked): ";
+        getline(cin, chk);
+        cout << "Decision (Approved/Rejected): ";
+        getline(cin, dec);
+        cout << "Handover Date (YYYY-MM-DD): ";
+        getline(cin, hd);
+        cout << "Verification Remarks: ";
+        getline(cin, rem);
+    }
+
+    void show() {
+        cout << id << " | Item:" << iid << " | Usr:" << uid << " | Check:" << chk
+             << " | " << dec << " | Date:" << hd << " | " << rem << "\n";
+    }
+};
+
+Clm clms[100];
+int cc = 0;
+
+int findClm(int id) {
+    for (int i = 0; i < cc; i++) {
+        if (clms[i].id == id) return i;
+    }
+    return -1;
+}
+
+void addClm() {
+    if (cc >= 100) {
+        cout << "Claim limit reached.\n";
+        return;
+    }
+    Clm x;
+    x.get();
+    if (x.id <= 0 || findClm(x.id) != -1) {
+        cout << "Invalid or duplicate Claim ID.\n";
+        return;
+    }
+    int idx = findItm(x.iid);
+    if (idx == -1) {
+        cout << "Item not found.\n";
+        return;
+    }
+    if (strcmp(itms[idx].st, "Returned") == 0) {
+        cout << "Duplicate handover not allowed.\n";
+        return;
+    }
+    if (findUsr(x.uid) == -1) {
+        cout << "User not found.\n";
+        return;
+    }
+    if (x.dec != "Approved" && x.dec != "Rejected") {
+        cout << "Invalid decision.\n";
+        return;
+    }
+    if (x.chk == "" || x.rem == "") {
+        cout << "Checklist and remarks required.\n";
+        return;
+    }
+    clms[cc] = x;
+    cc++;
+    if (x.dec == "Approved") strcpy(itms[idx].st, "Returned");
+    else strcpy(itms[idx].st, "Under Verification");
+    cout << "Claim processed.\n";
+}
+
+void viewClms() {
+    if (cc == 0) {
+        cout << "No claims.\n";
+        return;
+    }
+    for (int i = 0; i < cc; i++) {
+        clms[i].show();
+    }
+}
+
 int main() {
     int ch;
     do {
@@ -318,6 +406,7 @@ int main() {
         cout<<"3. Add User\n4. View Users\n"
         cout << "5. Register Item\n6. View Items\n7. Update Item Status\n";
         cout << "8. Search Items\n9. Find Potential Matches\n";
+        cout << "10. Process Claim/Handover\n11. View Claims\n";
         cout << "0. Exit\n";
         cout << "Choice: ";
         cin >> ch;
@@ -349,7 +438,13 @@ int main() {
                 break;    
             case 9: 
                 findMatch(); 
-                break;    
+                break;   
+            case 10: 
+                    addClm(); 
+                    break;     
+            case 11: 
+                viewClms(); 
+                break;        
             case 0:
                 cout << "Exiting...\n";
                 break;
