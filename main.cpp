@@ -1,4 +1,5 @@
 #include <iostream>
+#include <fstream>
 #include <string>
 #include <cstring>
 using namespace std;
@@ -23,51 +24,6 @@ public:
     }
 };
 
-Loc locs[50];
-int lc = 0;
-
-int findLoc(int id) {
-    for (int i = 0; i < lc; i++) {
-        if (locs[i].id == id) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-void addLoc() {
-    if (lc >= 50) {
-        cout << "Location limit reached.\n";
-        return;
-    }
-
-    Loc x;
-    x.get();
-
-    if (x.id <= 0 || findLoc(x.id) != -1) {
-        cout << "Invalid or duplicate ID.\n";
-        return;
-    }
-
-    if (x.nm == "" || x.tp == "") {
-        cout << "Empty field not allowed.\n";
-        return;
-    }
-
-    locs[lc] = x;
-    lc++;
-    cout << "Location added.\n";
-}
-
-void viewLocs() {
-    if (lc == 0) {
-        cout << "No locations.\n";
-        return;
-    }
-    for (int i = 0; i < lc; i++) {
-        locs[i].show();
-    }
-}
 class Usr {
 public:
     int id;
@@ -90,45 +46,6 @@ public:
     }
 };
 
-Usr usrs[100];
-int uc = 0;
-
-int findUsr(int id) {
-    for (int i = 0; i < uc; i++) {
-        if (usrs[i].id == id) return i;
-    }
-    return -1;
-}
-
-void addUsr() {
-    if (uc >= 100) {
-        cout << "User limit reached.\n";
-        return;
-    }
-    Usr x;
-    x.get();
-    if (x.id <= 0 || findUsr(x.id) != -1) {
-        cout << "Invalid or duplicate ID.\n";
-        return;
-    }
-    if (x.nm == "" || x.ph == "" || x.ref == "") {
-        cout << "Empty field not allowed.\n";
-        return;
-    }
-    usrs[uc] = x;
-    uc++;
-    cout << "User added.\n";
-}
-
-void viewUsrs() {
-    if (uc == 0) {
-        cout << "No users.\n";
-        return;
-    }
-    for (int i = 0; i < uc; i++) {
-        usrs[i].show();
-    }
-}
 class Itm {
 public:
     int id, lid, uid;
@@ -161,14 +78,221 @@ public:
     }
 };
 
+class Clm {
+public:
+    int id, iid, uid;
+    string chk, dec, hd, rem;
+
+    void get() {
+        cout << "Claim ID: ";
+        cin >> id;
+        cout << "Found Item ID: ";
+        cin >> iid;
+        cout << "Claimant User ID: ";
+        cin >> uid;
+        cin.ignore();
+        cout << "Checklist (ID/Proof Checked): ";
+        getline(cin, chk);
+        cout << "Decision (Approved/Rejected): ";
+        getline(cin, dec);
+        cout << "Handover Date (YYYY-MM-DD): ";
+        getline(cin, hd);
+        cout << "Verification Remarks: ";
+        getline(cin, rem);
+    }
+
+    void show() {
+        cout << id << " | Item:" << iid << " | Usr:" << uid << " | Check:" << chk
+             << " | " << dec << " | Date:" << hd << " | " << rem << "\n";
+    }
+};
+
+Loc locs[50];
+Usr usrs[100];
 Itm itms[200];
-int ic = 0;
+Clm clms[100];
+int lc = 0, uc = 0, ic = 0, cc = 0;
+
+int findLoc(int id) {
+    for (int i = 0; i < lc; i++) {
+        if (locs[i].id == id) return i;
+    }
+    return -1;
+}
+
+int findUsr(int id) {
+    for (int i = 0; i < uc; i++) {
+        if (usrs[i].id == id) return i;
+    }
+    return -1;
+}
 
 int findItm(int id) {
     for (int i = 0; i < ic; i++) {
         if (itms[i].id == id) return i;
     }
     return -1;
+}
+
+int findClm(int id) {
+    for (int i = 0; i < cc; i++) {
+        if (clms[i].id == id) return i;
+    }
+    return -1;
+}
+
+void saveAll() {
+    ofstream f1("locs.txt");
+    if (f1) {
+        f1 << lc << "\n";
+        for (int i = 0; i < lc; i++) {
+            f1 << locs[i].id << "\n" << locs[i].nm << "\n" << locs[i].tp << "\n";
+        }
+        f1.close();
+    }
+
+    ofstream f2("users.txt");
+    if (f2) {
+        f2 << uc << "\n";
+        for (int i = 0; i < uc; i++) {
+            f2 << usrs[i].id << "\n" << usrs[i].nm << "\n" << usrs[i].ph << "\n" << usrs[i].ref << "\n";
+        }
+        f2.close();
+    }
+
+    ofstream f3("claims.txt");
+    if (f3) {
+        f3 << cc << "\n";
+        for (int i = 0; i < cc; i++) {
+            f3 << clms[i].id << "\n" << clms[i].iid << "\n" << clms[i].uid << "\n"
+               << clms[i].chk << "\n" << clms[i].dec << "\n" << clms[i].hd << "\n" << clms[i].rem << "\n";
+        }
+        f3.close();
+    }
+
+    ofstream bf("items.dat", ios::binary);
+    if (bf) {
+        bf.write((char*)&ic, sizeof(ic));
+        for (int i = 0; i < ic; i++) {
+            bf.write((char*)&itms[i], sizeof(Itm));
+        }
+        bf.close();
+    }
+}
+
+void loadAll() {
+    ifstream f1("locs.txt");
+    if (f1) {
+        f1 >> lc;
+        f1.ignore();
+        for (int i = 0; i < lc; i++) {
+            f1 >> locs[i].id;
+            f1.ignore();
+            getline(f1, locs[i].nm);
+            getline(f1, locs[i].tp);
+        }
+        f1.close();
+    }
+
+    ifstream f2("users.txt");
+    if (f2) {
+        f2 >> uc;
+        f2.ignore();
+        for (int i = 0; i < uc; i++) {
+            f2 >> usrs[i].id;
+            f2.ignore();
+            getline(f2, usrs[i].nm);
+            getline(f2, usrs[i].ph);
+            getline(f2, usrs[i].ref);
+        }
+        f2.close();
+    }
+
+    ifstream f3("claims.txt");
+    if (f3) {
+        f3 >> cc;
+        f3.ignore();
+        for (int i = 0; i < cc; i++) {
+            f3 >> clms[i].id >> clms[i].iid >> clms[i].uid;
+            f3.ignore();
+            getline(f3, clms[i].chk);
+            getline(f3, clms[i].dec);
+            getline(f3, clms[i].hd);
+            getline(f3, clms[i].rem);
+        }
+        f3.close();
+    }
+
+    ifstream bf("items.dat", ios::binary);
+    if (bf) {
+        bf.read((char*)&ic, sizeof(ic));
+        for (int i = 0; i < ic; i++) {
+            bf.read((char*)&itms[i], sizeof(Itm));
+        }
+        bf.close();
+    }
+}
+
+void addLoc() {
+    if (lc >= 50) {
+        cout << "Location limit reached.\n";
+        return;
+    }
+    Loc x;
+    x.get();
+    if (x.id <= 0 || findLoc(x.id) != -1) {
+        cout << "Invalid or duplicate ID.\n";
+        return;
+    }
+    if (x.nm == "" || x.tp == "") {
+        cout << "Empty field not allowed.\n";
+        return;
+    }
+    locs[lc] = x;
+    lc++;
+    saveAll();
+    cout << "Location added.\n";
+}
+
+void viewLocs() {
+    if (lc == 0) {
+        cout << "No locations.\n";
+        return;
+    }
+    for (int i = 0; i < lc; i++) {
+        locs[i].show();
+    }
+}
+
+void addUsr() {
+    if (uc >= 100) {
+        cout << "User limit reached.\n";
+        return;
+    }
+    Usr x;
+    x.get();
+    if (x.id <= 0 || findUsr(x.id) != -1) {
+        cout << "Invalid or duplicate ID.\n";
+        return;
+    }
+    if (x.nm == "" || x.ph == "" || x.ref == "") {
+        cout << "Empty field not allowed.\n";
+        return;
+    }
+    usrs[uc] = x;
+    uc++;
+    saveAll();
+    cout << "User added.\n";
+}
+
+void viewUsrs() {
+    if (uc == 0) {
+        cout << "No users.\n";
+        return;
+    }
+    for (int i = 0; i < uc; i++) {
+        usrs[i].show();
+    }
 }
 
 void addItm() {
@@ -200,6 +324,7 @@ void addItm() {
     }
     itms[ic] = x;
     ic++;
+    saveAll();
     cout << "Item registered.\n";
 }
 
@@ -235,8 +360,10 @@ void updStat() {
         case 4: strcpy(itms[idx].st, "Unclaimed"); break;
         default: cout << "Invalid status.\n"; return;
     }
+    saveAll();
     cout << "Status updated.\n";
 }
+
 void srchItm() {
     int op, lid, f = 0;
     string k, d1, d2;
@@ -308,45 +435,8 @@ void findMatch() {
             }
         }
     }
-    if (f == 0) cout << "No potential matches found.\n";
-}
-class Clm {
-public:
-    int id, iid, uid;
-    string chk, dec, hd, rem;
-
-    void get() {
-        cout << "Claim ID: ";
-        cin >> id;
-        cout << "Found Item ID: ";
-        cin >> iid;
-        cout << "Claimant User ID: ";
-        cin >> uid;
-        cin.ignore();
-        cout << "Checklist (ID/Proof Checked): ";
-        getline(cin, chk);
-        cout << "Decision (Approved/Rejected): ";
-        getline(cin, dec);
-        cout << "Handover Date (YYYY-MM-DD): ";
-        getline(cin, hd);
-        cout << "Verification Remarks: ";
-        getline(cin, rem);
-    }
-
-    void show() {
-        cout << id << " | Item:" << iid << " | Usr:" << uid << " | Check:" << chk
-             << " | " << dec << " | Date:" << hd << " | " << rem << "\n";
-    }
-};
-
-Clm clms[100];
-int cc = 0;
-
-int findClm(int id) {
-    for (int i = 0; i < cc; i++) {
-        if (clms[i].id == id) return i;
-    }
-    return -1;
+    if (f == 1) saveAll();
+    else cout << "No potential matches found.\n";
 }
 
 void addClm() {
@@ -385,6 +475,7 @@ void addClm() {
     cc++;
     if (x.dec == "Approved") strcpy(itms[idx].st, "Returned");
     else strcpy(itms[idx].st, "Under Verification");
+    saveAll();
     cout << "Claim processed.\n";
 }
 
@@ -431,65 +522,31 @@ void reports() {
 }
 
 int main() {
+    loadAll();
     int ch;
     do {
         cout << "\n--- LOST & FOUND SYSTEM ---\n";
-        cout << "0. Exit\n";
-        cout << "1. Add Location\n2. View Locations\n";
-        cout<<"3. Add User\n4. View Users\n";
+        cout << "1. Add Location\n2. View Locations\n3. Add User\n4. View Users\n";
         cout << "5. Register Item\n6. View Items\n7. Update Item Status\n";
-        cout << "8. Search Items\n9. Find Potential Matches\n";
-        cout << "10. Process Claim/Handover\n11. View Claims\n";
-        cout << "12. Reports\n";
-        
-        
-        cout << "Choice: ";
+        cout << "8. Search Items\n9. Find Potential Matches\n10. Process Claim/Handover\n";
+        cout << "11. View Claims\n12. Reports\n0. Save & Exit\nChoice: ";
         cin >> ch;
-
         switch (ch) {
-            case 0:
-                cout << "Exiting...\n";
-                break;
-            case 1:
-                addLoc();
-                break;
-            case 2:
-                viewLocs();
-                break;
-            case 3: 
-                addUsr(); 
-                break;    
-            case 4: 
-                viewUsrs(); 
-                break;    
-            case 5: 
-                addItm(); 
-                break;
-            case 6: 
-                viewItms(); 
-                break;
-            case 7: 
-                updStat(); 
-                break;    
-            case 8: 
-                srchItm(); 
-                break;    
-            case 9: 
-                findMatch(); 
-                break;   
-            case 10: 
-                    addClm(); 
-                    break;     
-            case 11: 
-                viewClms(); 
-                break;  
-            case 12: 
-                reports(); 
-                break;          
-            default:
-                cout << "Wrong option.\n";
+            case 1: addLoc(); break;
+            case 2: viewLocs(); break;
+            case 3: addUsr(); break;
+            case 4: viewUsrs(); break;
+            case 5: addItm(); break;
+            case 6: viewItms(); break;
+            case 7: updStat(); break;
+            case 8: srchItm(); break;
+            case 9: findMatch(); break;
+            case 10: addClm(); break;
+            case 11: viewClms(); break;
+            case 12: reports(); break;
+            case 0: saveAll(); cout << "Saved. Bye!\n"; break;
+            default: cout << "Wrong option.\n";
         }
     } while (ch != 0);
-
     return 0;
 }
