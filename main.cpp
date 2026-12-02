@@ -234,20 +234,11 @@ void loadAll() {
 }
 
 void addLoc() {
-    if (lc >= 50) {
-        cout << "Location limit reached.\n";
-        return;
-    }
+    if (lc >= 50) throw "Location limit reached.";
     Loc x;
     x.get();
-    if (x.id <= 0 || findLoc(x.id) != -1) {
-        cout << "Invalid or duplicate ID.\n";
-        return;
-    }
-    if (x.nm == "" || x.tp == "") {
-        cout << "Empty field not allowed.\n";
-        return;
-    }
+    if (x.id <= 0 || findLoc(x.id) != -1) throw "Invalid or duplicate ID.";
+    if (x.nm == "" || x.tp == "") throw "Empty field not allowed.";
     locs[lc] = x;
     lc++;
     saveAll();
@@ -255,30 +246,18 @@ void addLoc() {
 }
 
 void viewLocs() {
-    if (lc == 0) {
-        cout << "No locations.\n";
-        return;
-    }
+    if (lc == 0) throw "No locations.";
     for (int i = 0; i < lc; i++) {
         locs[i].show();
     }
 }
 
 void addUsr() {
-    if (uc >= 100) {
-        cout << "User limit reached.\n";
-        return;
-    }
+    if (uc >= 100) throw "User limit reached.";
     Usr x;
     x.get();
-    if (x.id <= 0 || findUsr(x.id) != -1) {
-        cout << "Invalid or duplicate ID.\n";
-        return;
-    }
-    if (x.nm == "" || x.ph == "" || x.ref == "") {
-        cout << "Empty field not allowed.\n";
-        return;
-    }
+    if (x.id <= 0 || findUsr(x.id) != -1) throw "Invalid or duplicate ID.";
+    if (x.nm == "" || x.ph == "" || x.ref == "") throw "Empty field not allowed.";
     usrs[uc] = x;
     uc++;
     saveAll();
@@ -286,42 +265,21 @@ void addUsr() {
 }
 
 void viewUsrs() {
-    if (uc == 0) {
-        cout << "No users.\n";
-        return;
-    }
+    if (uc == 0) throw "No users.";
     for (int i = 0; i < uc; i++) {
         usrs[i].show();
     }
 }
 
 void addItm() {
-    if (ic >= 200) {
-        cout << "Item limit reached.\n";
-        return;
-    }
+    if (ic >= 200) throw "Item limit reached.";
     Itm x;
     x.get();
-    if (x.id <= 0 || findItm(x.id) != -1) {
-        cout << "Invalid or duplicate Item ID.\n";
-        return;
-    }
-    if (findLoc(x.lid) == -1) {
-        cout << "Location ID not found.\n";
-        return;
-    }
-    if (findUsr(x.uid) == -1) {
-        cout << "User ID not found.\n";
-        return;
-    }
-    if (strcmp(x.tp, "Lost") != 0 && strcmp(x.tp, "Found") != 0) {
-        cout << "Type must be Lost or Found.\n";
-        return;
-    }
-    if (strlen(x.cat) == 0 || strlen(x.dsc) == 0) {
-        cout << "Category and description required.\n";
-        return;
-    }
+    if (x.id <= 0 || findItm(x.id) != -1) throw "Invalid or duplicate Item ID.";
+    if (findLoc(x.lid) == -1) throw "Location ID not found.";
+    if (findUsr(x.uid) == -1) throw "User ID not found.";
+    if (strcmp(x.tp, "Lost") != 0 && strcmp(x.tp, "Found") != 0) throw "Type must be Lost or Found.";
+    if (strlen(x.cat) == 0 || strlen(x.dsc) == 0) throw "Category and description required.";
     itms[ic] = x;
     ic++;
     saveAll();
@@ -329,10 +287,7 @@ void addItm() {
 }
 
 void viewItms() {
-    if (ic == 0) {
-        cout << "No items.\n";
-        return;
-    }
+    if (ic == 0) throw "No items.";
     for (int i = 0; i < ic; i++) {
         itms[i].show();
     }
@@ -343,14 +298,8 @@ void updStat() {
     cout << "Item ID: ";
     cin >> id;
     int idx = findItm(id);
-    if (idx == -1) {
-        cout << "Item not found.\n";
-        return;
-    }
-    if (strcmp(itms[idx].st, "Returned") == 0) {
-        cout << "Already returned.\n";
-        return;
-    }
+    if (idx == -1) throw "Item not found.";
+    if (strcmp(itms[idx].st, "Returned") == 0) throw "Already returned.";
     cout << "1.Open 2.Potential Match 3.Under Verification 4.Unclaimed\nChoice: ";
     cin >> opt;
     switch (opt) {
@@ -358,7 +307,7 @@ void updStat() {
         case 2: strcpy(itms[idx].st, "Potential Match"); break;
         case 3: strcpy(itms[idx].st, "Under Verification"); break;
         case 4: strcpy(itms[idx].st, "Unclaimed"); break;
-        default: cout << "Invalid status.\n"; return;
+        default: throw "Invalid status.";
     }
     saveAll();
     cout << "Status updated.\n";
@@ -414,10 +363,9 @@ void srchItm() {
             }
             break;
         default:
-            cout << "Invalid search option.\n";
-            return;
+            throw "Invalid search option.";
     }
-    if (f == 0) cout << "No matching records.\n";
+    if (f == 0) throw "No matching records.";
 }
 
 void findMatch() {
@@ -435,42 +383,21 @@ void findMatch() {
             }
         }
     }
-    if (f == 1) saveAll();
-    else cout << "No potential matches found.\n";
+    if (f == 0) throw "No potential matches found.";
+    saveAll();
 }
 
 void addClm() {
-    if (cc >= 100) {
-        cout << "Claim limit reached.\n";
-        return;
-    }
+    if (cc >= 100) throw "Claim limit reached.";
     Clm x;
     x.get();
-    if (x.id <= 0 || findClm(x.id) != -1) {
-        cout << "Invalid or duplicate Claim ID.\n";
-        return;
-    }
+    if (x.id <= 0 || findClm(x.id) != -1) throw "Invalid or duplicate Claim ID.";
     int idx = findItm(x.iid);
-    if (idx == -1) {
-        cout << "Item not found.\n";
-        return;
-    }
-    if (strcmp(itms[idx].st, "Returned") == 0) {
-        cout << "Duplicate handover not allowed.\n";
-        return;
-    }
-    if (findUsr(x.uid) == -1) {
-        cout << "User not found.\n";
-        return;
-    }
-    if (x.dec != "Approved" && x.dec != "Rejected") {
-        cout << "Invalid decision.\n";
-        return;
-    }
-    if (x.chk == "" || x.rem == "") {
-        cout << "Checklist and remarks required.\n";
-        return;
-    }
+    if (idx == -1) throw "Item not found.";
+    if (strcmp(itms[idx].st, "Returned") == 0) throw "Duplicate handover not allowed.";
+    if (findUsr(x.uid) == -1) throw "User not found.";
+    if (x.dec != "Approved" && x.dec != "Rejected") throw "Invalid decision.";
+    if (x.chk == "" || x.rem == "") throw "Checklist and remarks required.";
     clms[cc] = x;
     cc++;
     if (x.dec == "Approved") strcpy(itms[idx].st, "Returned");
@@ -480,10 +407,7 @@ void addClm() {
 }
 
 void viewClms() {
-    if (cc == 0) {
-        cout << "No claims.\n";
-        return;
-    }
+    if (cc == 0) throw "No claims.";
     for (int i = 0; i < cc; i++) {
         clms[i].show();
     }
@@ -515,10 +439,9 @@ void reports() {
                 if (strcmp(itms[i].st, "Unclaimed") == 0) { itms[i].show(); f = 1; }
             break;
         default:
-            cout << "Invalid report option.\n";
-            return;
+            throw "Invalid report option.";
     }
-    if (f == 0) cout << "No records found for this report.\n";
+    if (f == 0) throw "No records found for this report.";
 }
 
 int main() {
@@ -531,21 +454,25 @@ int main() {
         cout << "8. Search Items\n9. Find Potential Matches\n10. Process Claim/Handover\n";
         cout << "11. View Claims\n12. Reports\n0. Save & Exit\nChoice: ";
         cin >> ch;
-        switch (ch) {
-            case 1: addLoc(); break;
-            case 2: viewLocs(); break;
-            case 3: addUsr(); break;
-            case 4: viewUsrs(); break;
-            case 5: addItm(); break;
-            case 6: viewItms(); break;
-            case 7: updStat(); break;
-            case 8: srchItm(); break;
-            case 9: findMatch(); break;
-            case 10: addClm(); break;
-            case 11: viewClms(); break;
-            case 12: reports(); break;
-            case 0: saveAll(); cout << "Saved. Bye!\n"; break;
-            default: cout << "Wrong option.\n";
+        try {
+            switch (ch) {
+                case 1: addLoc(); break;
+                case 2: viewLocs(); break;
+                case 3: addUsr(); break;
+                case 4: viewUsrs(); break;
+                case 5: addItm(); break;
+                case 6: viewItms(); break;
+                case 7: updStat(); break;
+                case 8: srchItm(); break;
+                case 9: findMatch(); break;
+                case 10: addClm(); break;
+                case 11: viewClms(); break;
+                case 12: reports(); break;
+                case 0: saveAll(); cout << "Saved. Bye!\n"; break;
+                default: throw "Wrong option.";
+            }
+        } catch (const char* err) {
+            cout << "Error: " << err << "\n";
         }
     } while (ch != 0);
     return 0;
