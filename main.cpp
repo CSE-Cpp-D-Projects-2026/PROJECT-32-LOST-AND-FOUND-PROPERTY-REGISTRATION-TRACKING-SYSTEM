@@ -398,20 +398,58 @@ void viewClms() {
     }
 }
 
+void reports() {
+    int op, f = 0;
+    cout << "\n1.Lost Reports 2.Found Inventory 3.Potential Matches 4.Returned 5.Unclaimed\nChoice: ";
+    cin >> op;
+    switch (op) {
+        case 1:
+            for (int i = 0; i < ic; i++)
+                if (strcmp(itms[i].tp, "Lost") == 0) { itms[i].show(); f = 1; }
+            break;
+        case 2:
+            for (int i = 0; i < ic; i++)
+                if (strcmp(itms[i].tp, "Found") == 0) { itms[i].show(); f = 1; }
+            break;
+        case 3:
+            for (int i = 0; i < ic; i++)
+                if (strcmp(itms[i].st, "Potential Match") == 0) { itms[i].show(); f = 1; }
+            break;
+        case 4:
+            for (int i = 0; i < ic; i++)
+                if (strcmp(itms[i].st, "Returned") == 0) { itms[i].show(); f = 1; }
+            break;
+        case 5:
+            for (int i = 0; i < ic; i++)
+                if (strcmp(itms[i].st, "Unclaimed") == 0) { itms[i].show(); f = 1; }
+            break;
+        default:
+            cout << "Invalid report option.\n";
+            return;
+    }
+    if (f == 0) cout << "No records found for this report.\n";
+}
+
 int main() {
     int ch;
     do {
         cout << "\n--- LOST & FOUND SYSTEM ---\n";
+        cout << "0. Exit\n";
         cout << "1. Add Location\n2. View Locations\n";
-        cout<<"3. Add User\n4. View Users\n"
+        cout<<"3. Add User\n4. View Users\n";
         cout << "5. Register Item\n6. View Items\n7. Update Item Status\n";
         cout << "8. Search Items\n9. Find Potential Matches\n";
         cout << "10. Process Claim/Handover\n11. View Claims\n";
-        cout << "0. Exit\n";
+        cout << "12. Reports\n";
+        
+        
         cout << "Choice: ";
         cin >> ch;
 
         switch (ch) {
+            case 0:
+                cout << "Exiting...\n";
+                break;
             case 1:
                 addLoc();
                 break;
@@ -444,10 +482,10 @@ int main() {
                     break;     
             case 11: 
                 viewClms(); 
-                break;        
-            case 0:
-                cout << "Exiting...\n";
-                break;
+                break;  
+            case 12: 
+                reports(); 
+                break;          
             default:
                 cout << "Wrong option.\n";
         }
